@@ -1,0 +1,2299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Blackwell House - Cold Case Investigation</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: #1a1a1a;
+            color: #e0e0e0;
+            line-height: 1.6;
+        }
+
+        .app {
+            min-height: 100vh;
+        }
+
+        /* Navigation */
+        .nav {
+            background: #0a0a0a;
+            border-bottom: 2px solid #8b0000;
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+
+        .nav-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .nav-title {
+            font-size: 1.5rem;
+            color: #8b0000;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            background: #2a2a2a;
+            color: #e0e0e0;
+            border: 1px solid #444;
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+            font-size: 0.9rem;
+        }
+
+        .nav-btn:hover {
+            background: #8b0000;
+            border-color: #8b0000;
+        }
+
+        .nav-btn.active {
+            background: #8b0000;
+            border-color: #8b0000;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Homepage */
+        .homepage {
+            text-align: center;
+            padding: 4rem 2rem;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .homepage h1 {
+            font-size: 3rem;
+            color: #8b0000;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+
+        .homepage .case-number {
+            font-size: 1.2rem;
+            color: #888;
+            margin-bottom: 2rem;
+            letter-spacing: 2px;
+        }
+
+        .homepage .intro {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            line-height: 1.8;
+        }
+
+        .homepage .cta {
+            background: #8b0000;
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            font-size: 1.2rem;
+            cursor: pointer;
+            margin-top: 2rem;
+            font-family: inherit;
+            letter-spacing: 1px;
+            transition: all 0.3s;
+        }
+
+        .homepage .cta:hover {
+            background: #a00000;
+            transform: scale(1.05);
+        }
+
+        /* Evidence Board */
+        .evidence-board {
+            padding: 2rem 0;
+        }
+
+        .evidence-header {
+            margin-bottom: 2rem;
+        }
+
+        .evidence-header h2 {
+            font-size: 2rem;
+            color: #8b0000;
+            margin-bottom: 1rem;
+        }
+
+        .progress-bar {
+            background: #2a2a2a;
+            height: 30px;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #8b0000, #ff0000);
+            height: 100%;
+            transition: width 0.5s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .filters {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background: #2a2a2a;
+            color: #e0e0e0;
+            border: 1px solid #444;
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .filter-btn.active {
+            background: #8b0000;
+            border-color: #8b0000;
+        }
+
+        .evidence-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .evidence-card {
+            background: #2a2a2a;
+            border: 1px solid #444;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .evidence-card:hover {
+            border-color: #8b0000;
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(139, 0, 0, 0.3);
+        }
+
+        .evidence-card.locked {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .evidence-card.locked:hover {
+            transform: none;
+        }
+
+        .evidence-tag {
+            display: inline-block;
+            background: #8b0000;
+            color: white;
+            padding: 0.25rem 0.5rem;
+            font-size: 0.8rem;
+            margin-bottom: 0.5rem;
+            border-radius: 3px;
+        }
+
+        .evidence-card h3 {
+            color: #ff6b6b;
+            margin-bottom: 0.5rem;
+        }
+
+        .evidence-card p {
+            font-size: 0.9rem;
+            color: #aaa;
+        }
+
+        /* Clue Page */
+        .clue-page {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem 0;
+        }
+
+        .clue-header {
+            margin-bottom: 2rem;
+        }
+
+        .clue-header h2 {
+            font-size: 2rem;
+            color: #8b0000;
+            margin-bottom: 0.5rem;
+        }
+
+        .clue-meta {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+
+        .clue-content {
+            background: #2a2a2a;
+            border: 1px solid #444;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .clue-image {
+            width: 100%;
+            max-width: 600px;
+            margin: 1rem 0;
+            border: 2px solid #444;
+        }
+
+        .clue-text {
+            white-space: pre-wrap;
+            line-height: 1.8;
+        }
+
+        .document {
+            background: #f4f4f4;
+            color: #333;
+            padding: 2rem;
+            border: 1px solid #ccc;
+            font-family: 'Courier New', monospace;
+        }
+
+        .diary-entry {
+            font-family: 'Brush Script MT', cursive;
+            font-size: 1.1rem;
+            line-height: 2;
+            color: #e0e0e0;
+        }
+
+        .text-messages {
+            background: #1a1a1a;
+            padding: 1rem;
+            border-radius: 10px;
+        }
+
+        .message {
+            background: #2a2a2a;
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            border-radius: 8px;
+            border-left: 3px solid #8b0000;
+        }
+
+        .message-sender {
+            font-weight: bold;
+            color: #ff6b6b;
+            margin-bottom: 0.25rem;
+        }
+
+        .message-time {
+            font-size: 0.8rem;
+            color: #888;
+            margin-top: 0.25rem;
+        }
+
+        .back-btn {
+            background: #2a2a2a;
+            color: #e0e0e0;
+            border: 1px solid #444;
+            padding: 0.75rem 1.5rem;
+            cursor: pointer;
+            font-family: inherit;
+            margin-top: 2rem;
+        }
+
+        .back-btn:hover {
+            background: #8b0000;
+        }
+
+        /* Suspects Page */
+        .suspects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .suspect-card {
+            background: #2a2a2a;
+            border: 1px solid #444;
+            padding: 2rem;
+        }
+
+        .suspect-card.primary {
+            border-color: #8b0000;
+            border-width: 2px;
+        }
+
+        .suspect-name {
+            font-size: 1.5rem;
+            color: #ff6b6b;
+            margin-bottom: 0.5rem;
+        }
+
+        .suspect-role {
+            color: #888;
+            margin-bottom: 1rem;
+        }
+
+        .motive-strength {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #444;
+        }
+
+        .strength-bar {
+            background: #1a1a1a;
+            height: 20px;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+
+        .strength-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #8b0000, #ff0000);
+            transition: width 0.5s;
+        }
+
+        /* Solution Page */
+        .solution-page {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem 0;
+        }
+
+        .solution-warning {
+            background: #8b0000;
+            color: white;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        .solution-content {
+            background: #2a2a2a;
+            border: 1px solid #444;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .solution-content h3 {
+            color: #ff6b6b;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+
+        .solution-content h3:first-child {
+            margin-top: 0;
+        }
+
+        .killer-reveal {
+            background: #1a1a1a;
+            padding: 2rem;
+            border: 2px solid #8b0000;
+            margin: 2rem 0;
+            text-align: center;
+        }
+
+        .killer-reveal h2 {
+            color: #8b0000;
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Map Page */
+        .house-map {
+            background: #2a2a2a;
+            border: 2px solid #444;
+            padding: 2rem;
+            margin-top: 2rem;
+        }
+
+        .room-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .room-card {
+            background: #1a1a1a;
+            border: 1px solid #444;
+            padding: 1.5rem;
+        }
+
+        .room-card h3 {
+            color: #ff6b6b;
+            margin-bottom: 1rem;
+        }
+
+        .clue-list {
+            list-style: none;
+        }
+
+        .clue-list li {
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #333;
+        }
+
+        .clue-list li:last-child {
+            border-bottom: none;
+        }
+
+        .clue-found {
+            color: #4caf50;
+        }
+
+        .clue-locked {
+            color: #666;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-content {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .nav-buttons {
+                justify-content: center;
+            }
+
+            .homepage h1 {
+                font-size: 2rem;
+            }
+
+            .evidence-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .suspects-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .locked-message {
+            text-align: center;
+            padding: 3rem;
+            background: #2a2a2a;
+            border: 2px solid #8b0000;
+            margin-top: 2rem;
+        }
+
+        .locked-message h2 {
+            color: #8b0000;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // All clue data
+        const CLUES = {
+            'LR-1': {
+                id: 'LR-1',
+                room: 'Living Room',
+                type: 'Physical Evidence',
+                title: 'Crime Scene Photos',
+                shortDesc: 'Official police photographs of the crime scene',
+                content: {
+                    type: 'document',
+                    text: `POLICE DEPARTMENT - CRIME SCENE PHOTOGRAPHY
+Case #2019-1031 - Marcus Blackwell Homicide
+
+PHOTO 1: Overview of living room. Body outline visible on floor near fireplace. Blood spatter on stone hearth.
+
+PHOTO 2: Close-up of fireplace area. Stone hearth shows blood evidence. Heavy decorative lamp knocked over nearby (possible weapon - no prints found).
+
+PHOTO 3: Coffee table corner. Blood evidence on sharp corner edge. Consistent with victim's head wound.
+
+PHOTO 4: Victim's hands. Defensive wounds visible. Bruising on knuckles suggests he struck someone before death.
+
+PHOTO 5: Back door found unlocked and slightly ajar. No signs of forced entry.
+
+PHOTO 6: Victim's watch and wallet missing from person. Possible robbery motive.
+
+MEDICAL EXAMINER NOTES (attached):
+- Time of death: Approximately 8:00 PM, October 31, 2019
+- Cause of death: Blunt force trauma to head, followed by fall onto stone surface
+- Secondary injuries: Defensive wounds on hands, bruising consistent with physical altercation
+- Toxicology: Blood alcohol 0.03 (minimal)
+
+EVIDENCE COLLECTED:
+- Lamp (potential weapon) - no fingerprints
+- Blood samples from multiple locations
+- Fiber evidence from victim's clothing
+- No murder weapon definitively identified`
+                }
+            },
+            'LR-2': {
+                id: 'LR-2',
+                room: 'Living Room',
+                type: 'Police Report',
+                title: 'Initial Police Report',
+                shortDesc: 'First responding officers\' account',
+                content: {
+                    type: 'document',
+                    text: `INCIDENT REPORT
+Case Number: 2019-1031
+Date: November 1, 2019, 8:47 AM
+Location: 1847 Harvest Lane (Blackwell Residence)
+
+REPORTING OFFICER: Det. Sarah Martinez, Badge #4429
+
+SUMMARY:
+Received call from victim's assistant (Jennifer Hayes) at 8:42 AM reporting discovery of body. Victim identified as Marcus Blackwell, 45, male, real estate developer.
+
+INITIAL FINDINGS:
+- Victim found deceased in living room
+- Apparent blunt force trauma to head
+- Time of death estimated at approximately 8:00 PM previous evening (Oct 31)
+- Back door found unlocked
+- Wallet and watch missing from victim
+- House was being prepared for sale - victim did not reside here
+- Multiple people had access to property
+
+WITNESS STATEMENT (Jennifer Hayes, Assistant):
+"I arrived at 8:30 AM to meet Mr. Blackwell for a property showing at 9:00 AM. When he didn't answer, I let myself in with my key. I found him... on the floor. I immediately called 911."
+
+PRELIMINARY SUSPECT LIST:
+- Diana Blackwell (ex-wife) - contentious divorce
+- Ryan Chen (business partner) - partnership disputes
+- Kevin Torres (contractor) - payment dispute
+- Sarah Mitchell (former tenant) - eviction lawsuit
+- Olivia Blackwell (daughter) - last known family contact
+- James Preston (neighbor) - property dispute
+
+EVIDENCE COLLECTED:
+See evidence log #2019-1031
+
+NEXT STEPS:
+- Interview all suspects
+- Obtain security footage from neighborhood
+- Subpoena phone records
+- Financial investigation
+
+Case assigned to Homicide Unit.
+
+STATUS: OPEN INVESTIGATION`
+                }
+            },
+            'LR-3': {
+                id: 'LR-3',
+                room: 'Living Room',
+                type: 'Documents',
+                title: 'Victim\'s Appointment Book',
+                shortDesc: 'Marcus\'s schedule for October 31st',
+                content: {
+                    type: 'document',
+                    text: `MARCUS BLACKWELL - DAILY PLANNER
+October 31, 2019
+
+8:00 AM - Coffee w/ James P. (neighbor) - discuss easement issue
+
+10:30 AM - Conference call w/ attorneys re: Torres lawsuit
+
+12:00 PM - Lunch at Blackstone Grill
+
+2:00 PM - Site visit - Hammond Plaza project
+
+4:30 PM - Meeting w/ realtor - Jennifer Hayes - finalize listing
+
+6:00 PM - Return to Harvest Lane property - final walkthrough
+
+7:00 PM - [crossed out and rewritten] - DIANA - settlement discussion
+
+8:00 PM - O
+
+9:00 PM - [blank]
+
+NOTES:
+- Must resolve Torres issue before listing
+- Diana threatening to contest prenup - deal with it
+- O insisting on talking - unavoidable
+- Property showing tomorrow 9 AM - must be ready
+
+TO DO:
+- Call lawyer re: Olivia's trust fund
+- Change locks (Diana has key)
+- Review Ryan's buyout offer - REJECT
+- Update will - remove O if necessary`
+                }
+            },
+            'K-1': {
+                id: 'K-1',
+                room: 'Kitchen',
+                type: 'Documents',
+                title: 'Financial Documents',
+                shortDesc: 'Papers found on kitchen counter',
+                content: {
+                    type: 'document',
+                    text: `[Document 1: Trust Fund Statement]
+
+BLACKWELL FAMILY TRUST
+Account Holder: Olivia Marie Blackwell
+Current Balance: $247,000
+Disbursement Schedule: $5,000/month until age 25, then lump sum
+
+PENDING MODIFICATION:
+Trustee (Marcus Blackwell) has initiated proceedings to revoke trust effective November 15, 2019. Beneficiary will lose all access to funds.
+
+Reason stated: "Beneficiary making poor life choices contrary to family values."
+
+[Document 2: Updated Last Will and Testament - DRAFT]
+
+I, Marcus Blackwell, being of sound mind...
+
+Changes from previous will dated January 2018:
+
+REMOVED: Olivia Marie Blackwell - previously 50% beneficiary
+NEW DISTRIBUTION: 100% of estate to American Cancer Society
+
+Reason for disinheritance: Estrangement from daughter due to irreconcilable differences. She has chosen a path I cannot support.
+
+Date prepared: October 29, 2019
+To be finalized: November 5, 2019
+
+[Document 3: Private Investigator Invoice]
+
+CONFIDENTIAL SURVEILLANCE REPORT
+Client: Marcus Blackwell
+Subject: Olivia Blackwell
+Period: October 1-28, 2019
+
+Summary of findings:
+- Subject frequently meeting with Jake Morrison (boyfriend)
+- Visited Planned Parenthood clinic on October 8, 2019
+- Purchased pregnancy test on October 10, 2019
+- Visited OB/GYN office on October 15, 2019
+- Appears to be concealing pregnancy from family
+
+Photographs attached (see file).
+
+Invoice: $3,500 - PAID
+
+[Document 4: Handwritten note]
+
+"Call Dr. Stevens Monday - schedule appointment for O. 
+She WILL comply or she gets NOTHING.
+Ultimatum delivered Oct 29 - she has until Nov 1 to decide.
+No negotiation."
+
+- M.B.`
+                }
+            },
+            'K-2': {
+                id: 'K-2',
+                room: 'Kitchen',
+                type: 'Physical Evidence',
+                title: 'Wine Bottle Analysis',
+                shortDesc: 'Evidence of possible guest',
+                content: {
+                    type: 'document',
+                    text: `EVIDENCE ANALYSIS REPORT
+Item: Two wine glasses found in kitchen sink
+Case: 2019-1031
+
+FINDINGS:
+
+GLASS #1:
+- Fingerprints: Victim (Marcus Blackwell)
+- DNA: Victim saliva
+- Residue: Red wine
+- Lipstick trace: None
+
+GLASS #2:
+- Fingerprints: SMUDGED/WIPED - no clear prints
+- DNA: Not victim
+- Residue: Red wine
+- Lipstick trace: None
+
+WINE BOTTLE:
+- Not found at scene
+- Recycling bin checked - empty
+- Neighbors' bins checked - no wine bottle found
+- Brand unknown
+
+TOXICOLOGY REPORT:
+Victim's blood analysis shows:
+- Blood alcohol: 0.03 (equivalent to one small glass)
+- No drugs or sedatives detected
+- No signs of poisoning
+
+SIGNIFICANCE:
+Someone was with the victim shortly before death. They consumed wine together. The second person either:
+1. Took the wine bottle when they left
+2. Disposed of it elsewhere
+3. Wiped their glass to remove fingerprints
+
+This suggests possible premeditation OR consciousness of guilt after the fact.
+
+QUESTIONS:
+- Who was the guest?
+- Why remove the wine bottle?
+- Why wipe the glass?
+
+Red flag: This behavior indicates the guest knew they might become a suspect.
+
+INVESTIGATOR NOTES:
+Check appointment book for scheduled visitors. Interview all suspects about wine consumption. Subpoena phone records for evening of Oct 31.`
+                }
+            },
+            'K-3': {
+                id: 'K-3',
+                room: 'Kitchen',
+                type: 'Digital Evidence',
+                title: 'Phone Records',
+                shortDesc: 'Call and text logs from victim\'s phone',
+                content: {
+                    type: 'messages',
+                    messages: [
+                        {
+                            sender: 'Marcus Blackwell',
+                            recipient: 'Diana Blackwell',
+                            time: 'Oct 31, 6:15 PM',
+                            message: 'I said 7 PM. Don\'t be late. Let\'s get this over with.'
+                        },
+                        {
+                            sender: 'Diana Blackwell',
+                            recipient: 'Marcus Blackwell',
+                            time: 'Oct 31, 6:18 PM',
+                            message: 'I\'m not coming. My lawyer says I don\'t have to negotiate with you directly. See you in court.'
+                        },
+                        {
+                            sender: 'Marcus Blackwell',
+                            recipient: 'Diana Blackwell',
+                            time: 'Oct 31, 6:20 PM',
+                            message: 'Fine. You\'ll regret this.'
+                        },
+                        {
+                            sender: 'Olivia Blackwell',
+                            recipient: 'Marcus Blackwell',
+                            time: 'Oct 31, 7:40 PM',
+                            message: 'I\'m coming over to talk. I\'ve made my decision.'
+                        },
+                        {
+                            sender: 'Marcus Blackwell',
+                            recipient: 'Olivia Blackwell',
+                            time: 'Oct 31, 7:42 PM',
+                            message: 'Fine. Back door is open. Don\'t waste my time.'
+                        },
+                        {
+                            sender: 'Kevin Torres',
+                            recipient: 'Marcus Blackwell',
+                            time: 'Oct 31, 6:45 PM',
+                            message: 'I\'m coming over tonight. We\'re settling this. One way or another.'
+                        },
+                        {
+                            sender: 'Marcus Blackwell',
+                            recipient: 'Kevin Torres',
+                            time: 'Oct 31, 6:47 PM',
+                            message: 'Don\'t bother. You have no legal recourse. Stop harassing me or I\'ll get a restraining order.'
+                        },
+                        {
+                            sender: 'Ryan Chen',
+                            recipient: 'Marcus Blackwell',
+                            time: 'Oct 31, 5:30 PM',
+                            message: 'We need to talk about the Hammond Plaza situation. Can I come by tonight?'
+                        },
+                        {
+                            sender: 'Marcus Blackwell',
+                            recipient: 'Ryan Chen',
+                            time: 'Oct 31, 5:35 PM',
+                            message: 'No. I\'m done talking. My lawyer will send you the dissolution papers Monday.'
+                        }
+                    ]
+                }
+            },
+            'MB-1': {
+                id: 'MB-1',
+                room: 'Master Bedroom',
+                type: 'Documents',
+                title: 'Divorce Papers and Letters',
+                shortDesc: 'Documents from Diana Blackwell',
+                content: {
+                    type: 'document',
+                    text: `[Letter 1: Handwritten, dated October 15, 2019]
+
+Marcus,
+
+You are trying to hide assets. I KNOW you are. That shell company (Harvest Holdings LLC) is yours. The properties you bought through it should be part of our marital assets.
+
+My lawyer WILL find everything. You think you're so clever, but you're not as smart as you think.
+
+You owe me half of EVERYTHING. I gave you 20 years of my life.
+
+Sign the fair settlement or I will destroy you in court.
+
+- Diana
+
+[Letter 2: From Diana's attorney, October 22, 2019]
+
+Mr. Blackwell,
+
+My client has evidence that you have systematically hidden marital assets through shell companies and third-party transactions. We are prepared to subpoena ALL financial records going back 10 years.
+
+You have until October 30th to agree to mediation, or we proceed with full litigation, which will be costly, public, and very embarrassing for you.
+
+Your reputation as a "honest businessman" will not survive the scrutiny.
+
+Sincerely,
+Patricia Martinez, Esq.
+
+[Letter 3: Handwritten note, no date]
+
+You ruined our family.
+You ruined our daughter.
+Now you're trying to ruin me financially.
+
+I won't let you win.
+
+One way or another, this ends.
+
+- D
+
+[Police notes attached:]
+Diana Blackwell interviewed November 2, 2019.
+Claims she was home alone on October 31st evening. No alibi.
+When asked about threatening letters, stated: "I was angry. I didn't kill him. But I won't pretend I'm sorry he's dead."
+Forensic analysis: No physical evidence linking Diana to crime scene.
+Financial motive: Strong - stood to gain from death vs. potentially losing in divorce.
+
+STATUS: Person of interest - insufficient evidence for arrest.`
+                }
+            },
+            'MB-2': {
+                id: 'MB-2',
+                room: 'Master Bedroom',
+                type: 'Documents',
+                title: 'Hidden Safe Contents',
+                shortDesc: 'Documents Marcus was hiding',
+                content: {
+                    type: 'document',
+                    text: `CONTENTS OF MASTER BEDROOM SAFE
+(Safe found behind painting, opened with warrant)
+
+[Document 1: Private Investigator Report on Olivia]
+
+SURVEILLANCE PHOTOGRAPHS (October 2019)
+
+Photo 1: Olivia Blackwell entering Planned Parenthood clinic (Oct 8)
+Photo 2: Olivia purchasing pregnancy test at CVS (Oct 10)  
+Photo 3: Olivia entering Dr. Rebecca Foster's OB/GYN office (Oct 15)
+Photo 4: Olivia meeting Jake Morrison at coffee shop (Oct 18) - appears emotional, crying
+Photo 5: Olivia and Jake at pharmacy, picking up prenatal vitamins (Oct 20)
+
+INVESTIGATOR NOTES:
+Subject appears to be approximately 8-10 weeks pregnant. Has not disclosed to family. Meeting frequently with boyfriend Jake Morrison (22, works at father's auto shop). 
+
+Based on observation, subject appears conflicted and stressed. Boyfriend is supportive but they seem to be having serious discussions.
+
+[Document 2: Marcus's handwritten notes]
+
+"Olivia is pregnant. She thinks I don't know. The investigator confirmed it.
+
+She's throwing her life away for that Morrison boy. He's from a working-class family - no education, no prospects. She was supposed to go to law school.
+
+Options:
+1. Cut her off now - force her to get an abortion or give up baby for adoption
+2. Give ultimatum - she chooses: baby OR inheritance/family/support
+3. Let her fail - she'll come crawling back
+
+Decision: Option 2. Ultimatum delivered Oct 29. She has until Nov 1.
+
+If she chooses the baby over her future, she's dead to me.
+
+I will NOT have a grandchild raised in poverty by a auto mechanic."
+
+[Document 3: Draft letter to Olivia - never sent]
+
+Olivia,
+
+I know about the pregnancy. Did you think I wouldn't find out?
+
+You have a choice to make:
+
+Option A: Terminate the pregnancy. Stay in school. Keep your trust fund and inheritance. Remain part of this family. Your life continues as planned.
+
+Option B: Keep the baby. Marry that boy if you want. But you get NOTHING from me. No trust fund. No inheritance. No family. You'll be on your own.
+
+I am not negotiating. I am not compromising.
+
+You decide: Your future or a mistake that will ruin your life.
+
+You have until November 1st.
+
+[Document 4: Copy of text exchange - Oct 29]
+
+Marcus: "We need to talk. Come to Harvest Lane tomorrow at 8."
+
+Olivia: "I don't want to see you."
+
+Marcus: "You don't have a choice. I know everything. You owe me a conversation before you destroy your life."
+
+Olivia: "You had me followed?!?"
+
+Marcus: "8 PM. Don't make me come find you."
+
+[Police investigator notes:]
+These documents establish Marcus was controlling and coercive with his daughter. However, Olivia was initially ruled out as suspect due to:
+1. She appeared genuinely distraught when informed of death
+2. No apparent physical capability to overpower victim
+3. Boyfriend (Jake Morrison) provided alibi - stated she was with him all evening
+
+Motive: Weak at time of investigation. She stood to inherit IF she complied with father's wishes. Why kill him before deadline?
+
+CASE NOTES (2024 UPDATE):
+Jake Morrison recanted alibi in 2024. Claims Olivia left his apartment from 7:40-8:25 PM on Oct 31. She returned agitated and wouldn't explain where she'd been.
+
+Case reopened.`
+                }
+            },
+            'MB-3': {
+                id: 'MB-3',
+                room: 'Master Bedroom',
+                type: 'Digital Evidence',
+                title: 'Security Camera Footage',
+                shortDesc: 'Hallway camera captures movements',
+                content: {
+                    type: 'document',
+                    text: `SECURITY FOOTAGE ANALYSIS
+Bedroom Hallway Camera - October 31, 2019
+
+Note: Camera faces hallway leading from back door to bedrooms. Does not capture living room (where crime occurred).
+
+TIMELINE:
+
+7:15 PM - Marcus Blackwell enters frame from living room, goes to master bedroom. Returns 2 minutes later carrying documents (visible under arm).
+
+7:44 PM - Figure in dark hoodie enters through back door. Height approximately 5'6". Hood obscures face. Slender build. Moves toward living room.
+
+Camera angle doesn't show living room, but figure is seen approaching doorway.
+
+7:58 PM - Hooded figure returns to hallway, moving quickly. Still cannot see face. Figure exits through back door.
+
+Total time in house: 14 minutes.
+
+8:00 PM - No further movement.
+
+8:15 PM - No movement.
+
+Next recorded movement: 8:42 AM (Nov 1) - Jennifer Hayes (assistant) enters through front door, discovers body.
+
+ANALYSIS:
+
+The hooded figure is critical. Height/build rules out:
+- Ryan Chen (male, 6'1")
+- Kevin Torres (male, 6'0")  
+- James Preston (male, 5'10")
+- Diana Blackwell (female, 5'8")
+
+Possible matches:
+- Sarah Mitchell (female, 5'5")
+- Olivia Blackwell (female, 5'6")
+- Unknown intruder
+
+CLOTHING ANALYSIS:
+Forensic team examined footage frame-by-frame. Hoodie appears to be:
+- Dark gray or black
+- Pullover style
+- No visible logos
+- Sleeves pushed up on right arm
+
+GAIT ANALYSIS:
+Figure walks with slight hesitation, suggesting:
+1. Unfamiliar with house layout, OR
+2. Nervous/anxious
+
+EXIT BEHAVIOR:
+Figure exits more quickly than entering. Suggests something happened to cause urgency or distress.
+
+CRITICAL QUESTION:
+Who is the person in the hoodie?
+
+2024 UPDATE:
+Clothing matching description found in Olivia Blackwell's closet during 2024 search warrant execution. Gray hoodie contained microscopic fiber evidence matching victim's clothing and blood spatter consistent with proximity to crime scene.
+
+Olivia arrested November 2024.`
+                }
+            },
+            'GB1-1': {
+                id: 'GB1-1',
+                room: 'Guest Bedroom 1',
+                type: 'Documents',
+                title: 'Business Partnership Documents',
+                shortDesc: 'Papers regarding Ryan Chen partnership',
+                content: {
+                    type: 'document',
+                    text: `BLACKWELL-CHEN DEVELOPMENT LLC
+Partnership Dissolution Documents (DRAFT)
+
+Prepared by: Marcus Blackwell (unilateral)
+Date: October 28, 2019
+
+SUMMARY:
+Marcus Blackwell hereby gives notice of intent to dissolve partnership with Ryan Chen effective November 15, 2019.
+
+ASSET DISTRIBUTION:
+Current projects to be divided as follows:
+
+Hammond Plaza (current project): 100% to Blackwell
+Riverside Development: 100% to Blackwell  
+Grove Street Apartments: 100% to Chen (incomplete project with structural issues)
+Outstanding debts: 100% to Chen
+
+JUSTIFICATION:
+Partnership agreement allows unilateral dissolution if one partner determines "irreconcilable business differences."
+
+Chen's compensation: $0 (based on clause 14.7 - partner forfeiture in cases of breach)
+
+CHEN'S BREACH ALLEGATIONS (fabricated by Blackwell):
+- Mismanagement of funds
+- Failure to perform duties
+- Violation of non-compete clause
+
+[Handwritten note in margin by Marcus:]
+"Ryan won't fight this. He can't afford the legal fees. And I have lawyers on retainer. He built this company WITH me, but I'm taking it FROM him. Fair? No. Legal? Yes."
+
+[Additional document - Email draft from Marcus to lawyer]
+
+"Make the dissolution as painful as possible for Ryan. I want him to lose everything. He's been getting too confident, thinking he's my equal. He needs to remember who built this company."
+
+[Document 3: Property records]
+
+HARVEST HOLDINGS LLC (Shell Company)
+Registered Owner: Marcus Blackwell (hidden ownership)
+
+Properties purchased through Harvest Holdings:
+- 742 Maple Street (target property Ryan identified) - purchased by Marcus secretly
+- 1432 Oak Avenue (target property Ryan identified) - purchased by Marcus secretly
+- 988 Pine Road (target property Ryan identified) - purchased by Marcus secretly
+
+Total value: $2.4 million
+
+SCHEME: Marcus used partnership resources to identify profitable properties, then purchased them through his shell company, cutting Ryan out of deals.
+
+[Police Notes:]
+
+Ryan Chen interviewed November 3, 2019.
+
+Stated: "Marcus was destroying me. Fifteen years of partnership and he was taking everything. I found out about the shell company two weeks before he died. I confronted him. He laughed. Said 'Prove it.'"
+
+Alibi: Claims he was home alone. No witnesses.
+
+Motive: EXTREMELY STRONG - Financial ruin
+
+Evidence: No physical evidence linking Chen to scene. Wine glasses found suggest a guest, but Chen's fingerprints not found. However, second glass was wiped clean.
+
+Chen's phone records show he called Marcus at 5:30 PM Oct 31 asking to come over. Marcus refused.
+
+STATUS: Strong suspect, insufficient evidence.`
+                }
+            },
+            'GB1-2': {
+                id: 'GB1-2',
+                room: 'Guest Bedroom 1',
+                type: 'Digital Evidence',
+                title: 'Angry Emails from Ryan Chen',
+                shortDesc: 'Correspondence showing escalating tension',
+                content: {
+                    type: 'messages',
+                    messages: [
+                        {
+                            sender: 'Ryan Chen',
+                            recipient: 'Marcus Blackwell',
+                            time: 'Oct 10, 2019',
+                            message: 'Subject: Harvest Holdings\n\nMarcus, I found the LLC registration. That\'s YOUR company. You\'ve been buying properties we scouted TOGETHER and keeping them for yourself. How long has this been going on? We need to talk IMMEDIATELY.'
+                        },
+                        {
+                            sender: 'Marcus Blackwell',
+                            recipient: 'Ryan Chen',
+                            time: 'Oct 10, 2019',
+                            message: 'Subject: RE: Harvest Holdings\n\nI don\'t know what you\'re talking about. You\'re paranoid. Focus on your actual job.'
+                        },
+                        {
+                            sender: 'Ryan Chen',
+                            recipient: 'Marcus Blackwell',
+                            time: 'Oct 15, 2019',
+                            message: 'Subject: Partnership Review\n\nI\'ve hired a forensic accountant to review our partnership books. If you\'ve been stealing from me, I WILL find out. You have until Monday to come clean.'
+                        },
+                        {
+                            sender: 'Marcus Blackwell',
+                            recipient: 'Ryan Chen',
+                            time: 'Oct 16, 2019',
+                            message: 'Subject: RE: Partnership Review\n\nHire whoever you want. You\'ll find everything is legal. And by the way, I\'m dissolving our partnership. You\'ll receive official notice from my attorney next week.'
+                        },
+                        {
+                            sender: 'Ryan Chen',
+                            recipient: 'Marcus Blackwell',
+                            time: 'Oct 20, 2019',
+                            message: 'Subject: You can\'t do this\n\nMarcus, you can\'t just dissolve the partnership and take everything. I have rights. I built this company WITH you. I gave you FIFTEEN YEARS of my life. You\'re destroying me.'
+                        },
+                        {
+                            sender: 'Marcus Blackwell',
+                            recipient: 'Ryan Chen',
+                            time: 'Oct 21, 2019',
+                            message: 'Subject: RE: You can\'t do this\n\nRead the partnership agreement. Clause 14.7. I can, and I will. Good luck starting over at 48.'
+                        },
+                        {
+                            sender: 'Ryan Chen',
+                            recipient: 'Marcus Blackwell',
+                            time: 'Oct 28, 2019',
+                            message: 'Subject: Final Warning\n\nI found THREE properties you bought through the shell company. Properties WE identified. Properties you stole from our partnership. I have evidence. If you go through with the dissolution, I\'m going to the DA. You\'ve committed fraud.'
+                        },
+                        {
+                            sender: 'Marcus Blackwell',
+                            recipient: 'Ryan Chen',
+                            time: 'Oct 28, 2019',
+                            message: 'Subject: RE: Final Warning\n\nGo ahead. My lawyers cost $800/hour. Yours cost what, $200? You can\'t afford a legal battle with me, Ryan. You can\'t even afford your mortgage without our partnership income. You have no leverage. Accept reality.'
+                        },
+                        {
+                            sender: 'Ryan Chen',
+                            recipient: 'Marcus Blackwell',
+                            time: 'Oct 30, 2019',
+                            message: 'Subject: (no subject)\n\nYou think you\'ve won. You think you\'re untouchable. You\'re wrong. This isn\'t over.'
+                        }
+                    ]
+                }
+            },
+            'GB2-1': {
+                id: 'GB2-1',
+                room: 'Guest Bedroom 2',
+                type: 'Documents',
+                title: 'Eviction Documents',
+                shortDesc: 'Papers related to Sarah Mitchell case',
+                content: {
+                    type: 'document',
+                    text: `EVICTION NOTICE
+Mitchell Family - 847 Riverside Apartments (Blackwell Property)
+Date: March 15, 2018
+
+Sarah Mitchell and family (husband, 2 children) are hereby notified of immediate eviction from premises due to non-payment of rent.
+
+Amount owed: $1,847
+
+Note: Mitchell family fell behind after medical emergency (daughter's hospitalization). Requested 60-day extension to catch up. Request DENIED.
+
+[News Article - April 2018]
+
+"Family Loses Home Despite Payment Plan Offer"
+
+Local landlord Marcus Blackwell forcibly evicted the Mitchell family despite their offer to repay back rent over 90 days. Sarah Mitchell, a nurse, had fallen behind on rent after her daughter's unexpected hospitalization required her to take unpaid leave.
+
+"I begged him for more time," Mitchell said. "I had the money coming. I just needed 60 days. He said no. My family is now living in my sister's basement. My children had to change schools. We lost everything because this man wouldn't show an ounce of compassion."
+
+Blackwell declined to comment.
+
+[Court Documents - Mitchell v. Blackwell]
+
+Sarah Mitchell filed lawsuit against Marcus Blackwell for:
+- Illegal eviction procedures  
+- Failure to make required repairs prior to eviction
+- Emotional distress
+
+Case Status: DISMISSED - Judge ruled Blackwell had legal right to evict for non-payment, regardless of circumstances.
+
+Mitchell's attorney: "It's legal, but it's not right. Mr. Blackwell chose profit over humanity."
+
+[Social Media Posts - October 2019]
+
+Sarah Mitchell Facebook:
+Oct 1: "Saw Marcus Blackwell at the grocery store today. Had to walk past him. He didn't even recognize me. He destroyed my family and doesn't even remember my face."
+
+Oct 15: "Some people deserve what's coming to them. Karma is real."
+
+Oct 28: "That man took EVERYTHING from us. My daughter still has nightmares about the eviction. We were humiliated. Thrown out like trash."
+
+Oct 30: "Tomorrow's Halloween. Trick or treat. 🎃👻"
+
+[Police Interview - November 4, 2019]
+
+Det. Martinez: "Where were you on the evening of October 31st?"
+
+Sarah Mitchell: "Home with my kids. Trick-or-treating with them."
+
+Det. Martinez: "Can anyone verify that?"
+
+Sarah Mitchell: "My sister. My husband. The whole neighborhood saw us."
+
+Det. Martinez: "You made some concerning posts on social media about Mr. Blackwell."
+
+Sarah Mitchell: "I was venting. He ruined my family's life. I'm not sorry he's dead. But I didn't kill him. I have two young children. I was with them all night. Check the neighborhood Ring cameras if you don't believe me."
+
+[Detective Notes:]
+
+Ring camera footage from Mitchell's sister's neighborhood shows Sarah and children trick-or-treating from 6:30 PM - 8:45 PM. Multiple neighbors confirm.
+
+Alibi: SOLID
+
+Motive: Strong - revenge for eviction
+Means: None - doesn't match physical evidence
+Opportunity: None - accounted for during time of death
+
+STATUS: Cleared as suspect
+
+However, her social media posts ("karma," "what's coming to them") made her look suspicious initially and diverted investigation resources.`
+                }
+            },
+            'GB2-2': {
+                id: 'GB2-2',
+                room: 'Guest Bedroom 2',
+                type: 'Digital Evidence',
+                title: 'Social Media Threats',
+                shortDesc: 'Public posts about Marcus Blackwell',
+                content: {
+                    type: 'document',
+                    text: `SOCIAL MEDIA MONITORING REPORT
+Multiple individuals making public statements about Marcus Blackwell
+
+[Sarah Mitchell - Facebook - October 2019]
+
+Oct 1: "Saw the man who destroyed my family today. He didn't recognize me. Guess we're not important enough to remember. Some people don't deserve to breathe. 🤬"
+
+Oct 15: "Karma is real. What goes around comes around. 🔄"
+
+Oct 20: "Two years ago my family was thrown out of our home by a heartless landlord. We had $2000 in back rent. He wouldn't give us 60 days. Now he's building luxury condos while my kids share a bedroom at my sister's house. Justice will come."
+
+Oct 28: "That man took EVERYTHING from us. EVERYTHING."
+
+Oct 30: "Tomorrow's Halloween. Trick or treat. 👻💀"
+
+[Kevin Torres - Twitter - October 2019]
+
+Oct 5: "@MarcusBlackwellDev owes my company $85K. Refuses to pay. My business is bankrupt. My marriage is over. All because of ONE man's greed."
+
+Oct 12: "Some people think money and lawyers make them untouchable. They're wrong."
+
+Oct 18: "Lost my house today. Foreclosure. Because @MarcusBlackwellDev wouldn't pay what he LEGALLY OWED. He destroyed my life over 85 grand. Pocket change for him."
+
+Oct 25: "Marcus Blackwell is a thief and a coward. Someone needs to make him pay for what he's done to working people."
+
+Oct 31 (6:45 PM): "Going to settle this tonight. One way or another."
+
+[Diana Blackwell - Email to friend - October 2019]
+
+Oct 22: "Marcus is trying to hide assets in the divorce. I know he is. He thinks he's so clever. Sometimes I fantasize about him just... disappearing. Would make everything simpler."
+
+Oct 29: "If he goes through with cutting Olivia out of the will, I will kill him myself. That's our DAUGHTER. How can he be so cruel?"
+
+[Olivia Blackwell - Texts to best friend Emma - October 2019]
+
+Oct 15: "My dad had me FOLLOWED. He knows about the baby. He knows about Jake. He's threatening to cut me off if I don't terminate the pregnancy."
+
+Oct 22: "I can't breathe. I can't think. He's giving me until Nov 1 to choose. How can he make me choose between my baby and my entire future?"
+
+Oct 28: "I hate him so much. I wish he would just die and leave me alone."
+
+Oct 30: "Meeting with him tomorrow. I'm terrified. But I have to face him."
+
+[Police Analysis:]
+
+Multiple people had made threatening statements about Marcus Blackwell in the weeks before his death. Social media posts and private communications show:
+
+1. Sarah Mitchell - Revenge motive, but solid alibi
+2. Kevin Torres - Financial motive, no alibi, opportunity
+3. Diana Blackwell - Financial motive (divorce), no alibi
+4. Olivia Blackwell - Coercion/control motive, initially had alibi (later recanted)
+
+All of these statements established potential suspects. However, statements alone don't prove guilt. Physical evidence and alibis had to be verified.
+
+NOTABLE: Olivia's text to friend ("I wish he would just die") was discovered later during 2024 investigation when friend came forward after Jake's confession. This text, combined with other evidence, supported prosecution's case for premeditation vs. heat of passion.`
+                }
+            },
+            'DR-1': {
+                id: 'DR-1',
+                room: 'Dining Room',
+                type: 'Documents',
+                title: 'Contractor Invoices',
+                shortDesc: 'Unpaid bills from Kevin Torres',
+                content: {
+                    type: 'document',
+                    text: `TORRES CONTRACTING LLC
+Final Invoice - PAST DUE
+
+Bill To: Marcus Blackwell
+Property: 1847 Harvest Lane
+Work Period: June-September 2019
+
+SERVICES RENDERED:
+
+Kitchen Renovation:
+- Custom cabinetry installation: $12,000
+- Countertop replacement (granite): $8,500
+- Appliance installation: $2,800
+- Electrical updates: $4,200
+- Plumbing updates: $3,500
+
+Bathroom Renovations (3 baths):
+- Tile work: $15,000
+- Fixture installation: $6,000
+- Vanity installation: $4,500
+
+Living Room:
+- Hardwood floor refinishing: $8,000
+- Crown molding installation: $3,200
+- Stone fireplace restoration: $7,500
+
+General:
+- Interior painting (entire house): $9,800
+- Labor (640 hours @ $45/hr): $28,800
+
+TOTAL: $85,000
+
+Payments Received: $0
+Amount Due: $85,000
+
+PAYMENT TERMS: Net 30 days
+Days Overdue: 62
+
+[Multiple stamps:]
+PAST DUE - 30 DAYS
+PAST DUE - 60 DAYS  
+FINAL NOTICE
+LEGAL ACTION PENDING
+
+[Handwritten note on invoice - from Kevin Torres:]
+
+"Marcus,
+
+This is the FOURTH invoice I've sent. You owe me $85,000 for four months of quality work. Your house looks BEAUTIFUL because of ME and my team.
+
+You said you'd pay on completion. The work is DONE. It's been done for two months.
+
+I can't pay my crew. I can't pay my suppliers. My business is going under because you won't pay me what you OWE.
+
+My family is suffering. My wife is threatening to leave. I'm losing my house.
+
+PLEASE. Just pay me what you owe me. I did everything you asked.
+
+- Kevin Torres"
+
+[Letter from Marcus's attorney - dated October 25, 2019]
+
+Mr. Torres,
+
+My client disputes the quality of work performed on the Harvest Lane property. Multiple deficiencies have been documented, including:
+
+- Uneven tile work in master bathroom
+- Scratched countertops
+- Paint inconsistencies
+- Unauthorized modifications
+
+Per contract clause 7.3, payment is withheld pending remedy of all deficiencies. My client estimates $35,000 in repair costs to bring work up to acceptable standards.
+
+You may pursue legal remedies if you disagree with this assessment. However, be advised my client is prepared to file a counter-suit for damages.
+
+Sincerely,
+Robert Chen, Attorney at Law
+
+[Kevin's handwritten response - never sent:]
+
+"THERE ARE NO DEFICIENCIES. I took photos of EVERYTHING. The work is PERFECT. You're just trying to get out of paying.
+
+You're a THIEF. You're STEALING from me and my family.
+
+Someone needs to make you pay."
+
+[Bank foreclosure notice - Kevin Torres]
+
+Date: October 18, 2019
+
+Mr. Torres,
+
+Your mortgage payment is 90 days past due. Foreclosure proceedings will begin November 1, 2019 unless full payment of $12,847 is received.
+
+[Bankruptcy filing - Torres Contracting LLC]
+
+Date: October 28, 2019
+Status: Chapter 7 Bankruptcy - Business dissolution
+
+Cause: Inability to collect on accounts receivable. Major debtor: Marcus Blackwell ($85,000 outstanding).
+
+[Police notes:]
+
+Kevin Torres had EXTREMELY strong financial motive. Marcus's refusal to pay directly caused:
+- Business bankruptcy
+- Home foreclosure  
+- Marital separation
+- Complete financial ruin
+
+Torres called Marcus 8 times on Oct 31. Left voicemail at 6:45 PM stating "I'm coming over tonight. We're settling this."
+
+However: No physical evidence links Torres to scene. His DNA/fingerprints were throughout house (he worked there for months). Can't prove he was there specifically on Oct 31 evening.
+
+Alibi: Claims he was at AA meeting 8-9 PM. Sponsor (Tom Rodriguez) initially confirmed. HOWEVER - Rodriguez recanted in 2022, admitted he lied to protect Torres.
+
+STATUS: Strong suspect but insufficient evidence at time of initial investigation.`
+                }
+            },
+            'DR-2': {
+                id: 'DR-2',
+                room: 'Dining Room',
+                type: 'Digital Evidence',
+                title: 'Text Messages - Marcus and Kevin',
+                shortDesc: 'Heated exchange on day of murder',
+                content: {
+                    type: 'messages',
+                    messages: [
+                        {
+                            sender: 'Kevin Torres',
+                            recipient: 'Marcus Blackwell',
+                            time: 'Oct 31, 2:15 PM',
+                            message: 'Marcus, please. I\'m begging you. Pay me. Even half. Anything. I\'m losing my house.'
+                        },
+                        {
+                            sender: 'Marcus Blackwell',
+                            recipient: 'Kevin Torres',
+                            time: 'Oct 31, 2:22 PM',
+                            message: 'The work wasn\'t acceptable. Read my lawyer\'s letter. You\'re not getting paid.'
+                        },
+                        {
+                            sender: 'Kevin Torres',
+                            recipient: 'Marcus Blackwell',
+                            time: 'Oct 31, 3:30 PM',
+                            message: 'I did EVERYTHING you asked. The work is PERFECT. You\'re lying to avoid payment. That\'s theft.'
+                        },
+                        {
+                            sender: 'Marcus Blackwell',
+                            recipient: 'Kevin Torres',
+                            time: 'Oct 31, 3:35 PM',
+                            message: 'Sue me. Oh wait, you can\'t afford a lawyer. 😂'
+                        },
+                        {
+                            sender: 'Kevin Torres',
+                            recipient: 'Marcus Blackwell',
+                            time: 'Oct 31, 4:47 PM',
+                            message: 'You destroyed my life over $85K. That\'s NOTHING to you. It\'s EVERYTHING to me. My wife left. My business is bankrupt. I\'m losing my HOUSE. All because you won\'t pay what you OWE.'
+                        },
+                        {
+                            sender: 'Marcus Blackwell',
+                            recipient: 'Kevin Torres',
+                            time: 'Oct 31, 5:02 PM',
+                            message: 'Not my problem. Should\'ve done better work. Or gotten a real job.'
+                        },
+                        {
+                            sender: 'Kevin Torres',
+                            recipient: 'Marcus Blackwell',
+                            time: 'Oct 31, 6:45 PM',
+                            message: 'I\'m coming over tonight. We\'re settling this. One way or another.'
+                        },
+                        {
+                            sender: 'Marcus Blackwell',
+                            recipient: 'Kevin Torres',
+                            time: 'Oct 31, 6:47 PM',
+                            message: 'Don\'t bother. You have no legal recourse. Stop harassing me or I\'ll get a restraining order.'
+                        },
+                        {
+                            sender: 'Kevin Torres',
+                            recipient: 'Marcus Blackwell',
+                            time: 'Oct 31, 6:52 PM',
+                            message: 'You can\'t hide behind lawyers forever.'
+                        }
+                    ]
+                }
+            },
+            'FR-1': {
+                id: 'FR-1',
+                room: 'Family Room',
+                type: 'Documents',
+                title: 'Olivia\'s Diary Entries',
+                shortDesc: 'Personal writings found in 2024 search',
+                content: {
+                    type: 'diary',
+                    text: `September 15, 2019
+
+Jake told me he loves me today. I think I love him too. Dad would hate him. He's not "good enough" - meaning he doesn't come from money and he's not going to be a doctor or lawyer. He's a good person. That should matter more than his bank account.
+
+I'm not telling Dad about him yet. Not until I have to.
+
+October 1, 2019
+
+Dad found out about Jake. I don't know how. He's furious. Gave me a whole speech about "throwing my life away" and "lowering my standards." He said I'm not allowed to see Jake anymore.
+
+I'm 19 years old. He can't control who I date.
+
+But he controls my money. My trust fund. My school tuition. Everything.
+
+I feel trapped.
+
+October 8, 2019
+
+I think I'm pregnant. I took a test at the clinic. Positive. I'm 8 weeks along.
+
+I'm terrified. I don't know what to do. I love Jake, but we're not ready for this. I'm in school. He works at his dad's shop. We're not prepared.
+
+But I also... I don't know. Part of me wants this baby. Is that crazy?
+
+I can't tell Dad. Not yet. Maybe not ever.
+
+October 15, 2019
+
+Confirmed. I'm pregnant. Dr. Foster says I'm healthy. Baby is healthy. I'm about 10 weeks.
+
+Jake is scared but supportive. He said he'll support whatever I decide.
+
+But what DO I decide? Keep the baby and struggle financially? Or give up my chance to be a mother?
+
+Dad can never know. He'd force me to terminate. I know he would.
+
+October 20, 2019
+
+Someone has been following me. I saw the same car twice this week. Is it Dad? Did he hire someone to watch me?
+
+I feel like I'm losing my mind.
+
+October 22, 2019
+
+Dad knows. He KNOWS. He confronted me today. Said he had "information" about my "condition."
+
+He had me FOLLOWED. Like a criminal. Like I'm his property.
+
+He gave me an ultimatum. Terminate the pregnancy or lose EVERYTHING. Trust fund. Inheritance. Family. School tuition. Everything.
+
+He's giving me until November 1st to decide.
+
+I hate him. I HATE him.
+
+October 25, 2019
+
+I can't sleep. I can't eat. I can't think.
+
+How can he make me choose between my baby and my entire future?
+
+Jake says we'll figure it out. But how? We can't afford rent, let alone a baby. I'd have to drop out of school. Work minimum wage jobs. Live in poverty.
+
+All because my father won't support me unless I obey him.
+
+October 28, 2019
+
+I wish he would just DIE and leave me alone.
+
+I know that's horrible to think. But he's destroying me. He's making me choose between being a mother and having a life.
+
+He's not a father. He's a tyrant.
+
+Tomorrow I have to give him my answer. I don't know what to say.
+
+October 30, 2019
+
+I told him I'm keeping the baby. 
+
+He said "Then you're dead to me."
+
+He meant it. He's already removed me from the will. He's shutting down my trust fund. He's cutting me off completely.
+
+I'm meeting him tomorrow night one more time. I'm going to beg him to reconsider. To see reason. To act like a father instead of a dictator.
+
+I don't think he will.
+
+But I have to try.
+
+For my baby.
+
+[Entries stop]
+
+[Note found loose in diary - dated November 1, 2019 - written after the murder]
+
+"I didn't mean to.
+
+I went there to talk. To beg him to change his mind.
+
+He laughed at me. Said I was making the biggest mistake of my life. Said I'd come crawling back when I was broke and desperate.
+
+I saw the lamp. I grabbed it.
+
+I hit him.
+
+He fell.
+
+He didn't get up.
+
+I didn't mean to kill him. I just wanted him to STOP. To stop controlling me. To stop hurting me.
+
+Now he's dead and it's my fault.
+
+What have I done?"
+
+[This note was found during 2024 search warrant execution after Jake's confession]`
+                }
+            },
+            'FR-2': {
+                id: 'FR-2',
+                room: 'Family Room',
+                type: 'Digital Evidence',
+                title: 'Voicemails from October 31st',
+                shortDesc: 'Messages left on Marcus\'s phone',
+                content: {
+                    type: 'document',
+                    text: `VOICEMAIL TRANSCRIPTS
+Marcus Blackwell's phone - October 31, 2019
+
+[Message 1 - 9:47 AM]
+From: Jennifer Hayes (assistant)
+"Hi Marcus, confirming our 4:30 meeting at the Harvest Lane property. I have the listing paperwork ready. The photographer is coming tomorrow at 9 AM so the house needs to be perfect. See you this afternoon."
+
+[Message 2 - 2:33 PM]
+From: Unknown number
+"Mr. Blackwell, this is Detective Porter from the county sheriff's office. We'd like to speak with you about a complaint we received regarding a business matter. Please call me back at 555-0147."
+
+[Message 3 - 4:15 PM]
+From: Diana Blackwell (ex-wife)
+"Marcus, I'm not coming tonight. My lawyer advised me not to meet with you alone. Everything goes through attorneys from now on. You're not going to bully me into accepting your terrible offer. See you in court."
+
+[Message 4 - 6:45 PM]
+From: Kevin Torres
+[Sound of traffic in background, voice is emotional/angry]
+"Marcus, this is Kevin. I'm coming over tonight. We're settling this. I have the invoices. I have photos of the work. You WILL pay me what you owe. I don't care what your lawyer says. Eighty-five thousand dollars. That's what you owe. That's what you're going to pay. I'll be there at 7:30."
+
+[Message 5 - 7:12 PM]
+From: Ryan Chen
+"Marcus, I know you don't want to talk to me, but we need to discuss the Hammond Plaza project before you do something we'll both regret. I'm not going to let you steal fifteen years of my work. Call me back."
+
+[Message 6 - 7:56 PM]
+From: Olivia Blackwell
+[Voice is shaky, crying]
+"Dad... I'm almost there. I'm at the end of the driveway. I... I don't know what to say to you. I hope you've changed your mind. I hope you'll listen. Please just... please don't make me choose. I'm your daughter. Doesn't that mean anything? I'll be there in two minutes."
+
+[No additional messages after 7:56 PM]
+
+[Police Analysis:]
+
+Six voicemails received on day of murder. Key observations:
+
+1. Kevin Torres explicitly stated he was "coming over tonight" at 7:30 PM. However, he never showed up (or claims he didn't). Security footage shows no vehicle matching his truck at that time.
+
+2. Olivia's 7:56 PM voicemail places her arriving at the property at approximately 7:58 PM. This aligns with security footage showing hooded figure entering back door at 7:44 PM... wait, that doesn't match.
+
+[2024 Investigation Note:]
+Discrepancy identified. Olivia's voicemail at 7:56 says she's "at the end of the driveway" but security footage shows someone entering at 7:44 PM.
+
+Theories:
+1. Olivia arrived earlier than her voicemail suggests (she left voicemail from car before approaching)
+2. Someone else entered at 7:44 PM, then Olivia arrived at 7:58 PM
+3. Olivia is lying about timeline
+
+Further investigation determined: Olivia arrived at approximately 7:42 PM (confirmed by neighbor's Ring camera capturing her car). She left the voicemail at 7:56 PM AFTER the confrontation had already begun, possibly to establish alibi timeline.
+
+This deception supports premeditation theory vs. heat of passion claim.`
+                }
+            },
+            'BY-1': {
+                id: 'BY-1',
+                room: 'Backyard',
+                type: 'Documents',
+                title: 'Property Dispute Documents',
+                shortDesc: 'Lawsuit papers regarding neighbor James Preston',
+                content: {
+                    type: 'document',
+                    text: `CIVIL LAWSUIT
+Case No. 2019-CV-8844
+Marcus Blackwell v. James Preston
+
+COMPLAINT: Property Line Dispute
+
+Marcus Blackwell (Plaintiff) alleges:
+
+1. Defendant James Preston's fence encroaches 2.5 feet onto Plaintiff's property at 1847 Harvest Lane
+
+2. Encroachment reduces property value and interferes with planned development
+
+3. Defendant refuses to remove fence despite multiple requests
+
+4. Plaintiff demands:
+   - Immediate fence removal
+   - $50,000 in damages
+   - Legal fees
+
+DEFENDANT'S RESPONSE:
+
+James Preston (Defendant) responds:
+
+1. Fence has been in current location for 17 years, predating Plaintiff's ownership
+
+2. Property survey by Plaintiff appears to be incorrect
+
+3. Previous owner (Mr. Henderson) had no issue with fence location
+
+4. This lawsuit is harassment due to unrelated dispute
+
+BACKGROUND:
+
+Preston claims this lawsuit is retaliation for Preston reporting Blackwell to HOA for:
+- Improper tree removal
+- Noise violations during renovation
+- Parking commercial vehicles in residential area
+
+Preston states: "Mr. Blackwell is a bully who uses lawsuits to intimidate neighbors. This has nothing to do with property lines. This is revenge because I reported his violations."
+
+[Email exchange - October 2019]
+
+James Preston to Marcus Blackwell (Oct 20):
+"Marcus, this is ridiculous. The fence has been here for almost 20 years. Every survey we've done shows it's on MY property. You're wasting both our money on this frivolous lawsuit. Can we please resolve this like adults?"
+
+Marcus Blackwell to James Preston (Oct 21):
+"Remove the fence or I'll see you in court. Your choice."
+
+James Preston to Marcus Blackwell (Oct 25):
+"Fine. See you in court. I'm countersuing for harassment."
+
+[Police Interview - James Preston - November 3, 2019]
+
+Det. Martinez: "Mr. Preston, you had an ongoing dispute with the victim?"
+
+Preston: "Marcus was suing me over a fence that's been there for 17 years. It was absurd. He was just trying to bully me because I reported his code violations."
+
+Det. Martinez: "Where were you on the evening of October 31st?"
+
+Preston: "Home. My wife and I were handing out candy to trick-or-treaters. Must've had 40 kids come by between 6 and 9 PM."
+
+Det. Martinez: "Can anyone besides your wife confirm?"
+
+Preston: "Sure. Check the Ring camera footage. You'll see kids coming and going all evening. And we were in clear view of the street. Multiple neighbors saw us."
+
+[Verification:]
+
+Ring camera footage confirms Preston and wife at front door of their home from 6:15 PM - 9:20 PM continuously, handing out candy to trick-or-treaters.
+
+Neighbors confirm seeing Preston's house with lights on, decorations up, couple greeting children all evening.
+
+Alibi: SOLID - Impossible for Preston to have been at Blackwell property during time of murder.
+
+STATUS: Cleared as suspect.
+
+MOTIVE: Minimal - lawsuit was annoying but not worth killing over. Preston had legal recourse and was confident he'd win the case.
+
+[Note:]
+James Preston was never a serious suspect, but the lawsuit was discovered during initial investigation and had to be cleared. His solid alibi eliminated him quickly.
+
+This is an example of a RED HERRING - initial evidence suggested possible conflict, but further investigation ruled him out completely.`
+                }
+            }
+        };
+
+        const SUSPECTS = {
+            diana: {
+                name: 'Diana Blackwell',
+                role: 'Ex-Wife',
+                age: 43,
+                description: 'Going through contentious divorce with Marcus. Believes he is hiding assets. Sent threatening letters.',
+                motive: 'Financial - stood to gain from death vs. potentially losing in divorce settlement. Marcus was hiding assets through shell companies.',
+                evidence: ['Threatening letters', 'No alibi', 'Strong financial motive', 'Access to house (had key)'],
+                motiveStrength: 75,
+                status: 'RED HERRING - Strong suspect but no physical evidence'
+            },
+            ryan: {
+                name: 'Ryan Chen',
+                role: 'Business Partner',
+                age: 48,
+                description: '15-year business partner. Marcus was dissolving partnership and stealing properties through shell company.',
+                motive: 'Financial ruin - Marcus was taking everything, leaving Ryan with nothing after 15 years of partnership.',
+                evidence: ['Angry emails', 'No alibi', 'Discovered shell company fraud', 'Called Marcus day of murder'],
+                motiveStrength: 85,
+                status: 'RED HERRING - Extremely strong suspect, wine glasses suggest possible guest'
+            },
+            kevin: {
+                name: 'Kevin Torres',
+                role: 'Contractor',
+                age: 42,
+                description: 'Owed $85,000 for renovation work. Marcus refused to pay, causing Kevin\'s business bankruptcy, home foreclosure, and marriage failure.',
+                motive: 'Financial destruction - Lost everything because Marcus wouldn\'t pay what he owed.',
+                evidence: ['Threatened Marcus', 'No alibi (initially)', 'Voicemail saying "coming over tonight"', 'Extreme financial motive'],
+                motiveStrength: 90,
+                status: 'RED HERRING - Most sympathetic motive, looked very guilty'
+            },
+            sarah: {
+                name: 'Sarah Mitchell',
+                role: 'Former Tenant',
+                age: 38,
+                description: 'Evicted by Marcus in 2018 during family medical crisis. Posted threatening messages on social media.',
+                motive: 'Revenge - Marcus evicted her family, causing them to lose housing and her children to change schools.',
+                evidence: ['Threatening social media posts', 'Said "karma is coming"'],
+                motiveStrength: 45,
+                status: 'CLEARED - Solid alibi, trick-or-treating with children'
+            },
+            olivia: {
+                name: 'Olivia Blackwell',
+                role: 'Daughter',
+                age: 19,
+                description: 'Marcus\'s daughter, 10 weeks pregnant. Marcus gave ultimatum: terminate pregnancy or lose everything (trust fund, inheritance, family).',
+                motive: 'Coercion and control - Father forcing her to choose between her baby and her entire future. Years of emotional abuse and manipulation.',
+                evidence: ['Security footage matches her build', 'Diary shows hatred for father', 'Boyfriend recanted alibi', 'Hoodie with blood found in closet', 'Confession note', 'Lied about timeline'],
+                motiveStrength: 95,
+                status: 'GUILTY - Arrested 2024, confessed to voluntary manslaughter'
+            },
+            james: {
+                name: 'James Preston',
+                role: 'Neighbor',
+                age: 55,
+                description: 'Neighbor in property line dispute lawsuit with Marcus over fence.',
+                motive: 'Annoyance - Marcus suing over fence that had been there 17 years.',
+                evidence: ['Lawsuit with Marcus'],
+                motiveStrength: 15,
+                status: 'CLEARED - Solid alibi, home handing out Halloween candy'
+            }
+        };
+
+        function App() {
+            const [currentPage, setCurrentPage] = useState('home');
+            const [foundClues, setFoundClues] = useState([]);
+            const [currentClue, setCurrentClue] = useState(null);
+            const [filterRoom, setFilterRoom] = useState('all');
+            const [filterType, setFilterType] = useState('all');
+
+            const totalClues = Object.keys(CLUES).length;
+            const progress = (foundClues.length / totalClues) * 100;
+
+            const markClueFound = (clueId) => {
+                if (!foundClues.includes(clueId)) {
+                    setFoundClues([...foundClues, clueId]);
+                }
+            };
+
+            const viewClue = (clueId) => {
+                const clue = CLUES[clueId];
+                setCurrentClue(clue);
+                markClueFound(clueId);
+                setCurrentPage('clue');
+            };
+
+            const renderContent = () => {
+                switch(currentPage) {
+                    case 'home':
+                        return <HomePage onStart={() => setCurrentPage('evidence')} />;
+                    case 'evidence':
+                        return <EvidenceBoard 
+                            foundClues={foundClues} 
+                            onViewClue={viewClue}
+                            filterRoom={filterRoom}
+                            setFilterRoom={setFilterRoom}
+                            filterType={filterType}
+                            setFilterType={setFilterType}
+                        />;
+                    case 'clue':
+                        return <CluePage clue={currentClue} onBack={() => setCurrentPage('evidence')} />;
+                    case 'suspects':
+                        return <SuspectsPage foundClues={foundClues} />;
+                    case 'map':
+                        return <MapPage foundClues={foundClues} onViewClue={viewClue} />;
+                    case 'solution':
+                        return <SolutionPage foundClues={foundClues} />;
+                    default:
+                        return <HomePage onStart={() => setCurrentPage('evidence')} />;
+                }
+            };
+
+            return (
+                <div className="app">
+                    <nav className="nav">
+                        <div className="nav-content">
+                            <div className="nav-title">THE BLACKWELL HOUSE</div>
+                            <div className="nav-buttons">
+                                <button className={`nav-btn ${currentPage === 'home' ? 'active' : ''}`} onClick={() => setCurrentPage('home')}>Home</button>
+                                <button className={`nav-btn ${currentPage === 'evidence' ? 'active' : ''}`} onClick={() => setCurrentPage('evidence')}>Evidence ({foundClues.length}/{totalClues})</button>
+                                <button className={`nav-btn ${currentPage === 'suspects' ? 'active' : ''}`} onClick={() => setCurrentPage('suspects')}>Suspects</button>
+                                <button className={`nav-btn ${currentPage === 'map' ? 'active' : ''}`} onClick={() => setCurrentPage('map')}>House Map</button>
+                                <button className={`nav-btn ${currentPage === 'solution' ? 'active' : ''}`} onClick={() => setCurrentPage('solution')}>Solution</button>
+                            </div>
+                        </div>
+                    </nav>
+                    <div className="container">
+                        {renderContent()}
+                    </div>
+                </div>
+            );
+        }
+
+        function HomePage({ onStart }) {
+            return (
+                <div className="homepage">
+                    <h1>The Blackwell House</h1>
+                    <div className="case-number">COLD CASE #2019-1031</div>
+                    <div className="intro">
+                        <p>On Halloween night 2019, Marcus Blackwell was found dead in the living room of this house.</p>
+                        <p>Blunt force trauma. Multiple suspects. No arrests.</p>
+                        <p>The case went cold.</p>
+                        <p>Six years later, you're here to find the truth.</p>
+                        <p><strong>Scan QR codes throughout the house to collect evidence.</strong></p>
+                        <p>Can you solve what the police couldn't?</p>
+                    </div>
+                    <button className="cta" onClick={onStart}>BEGIN INVESTIGATION</button>
+                </div>
+            );
+        }
+
+        function EvidenceBoard({ foundClues, onViewClue, filterRoom, setFilterRoom, filterType, setFilterType }) {
+            const rooms = ['all', 'Living Room', 'Kitchen', 'Master Bedroom', 'Guest Bedroom 1', 'Guest Bedroom 2', 'Dining Room', 'Family Room', 'Backyard'];
+            const types = ['all', 'Physical Evidence', 'Documents', 'Digital Evidence', 'Police Report'];
+
+            const filteredClues = Object.values(CLUES).filter(clue => {
+                const roomMatch = filterRoom === 'all' || clue.room === filterRoom;
+                const typeMatch = filterType === 'all' || clue.type === filterType;
+                return roomMatch && typeMatch;
+            });
+
+            return (
+                <div className="evidence-board">
+                    <div className="evidence-header">
+                        <h2>Evidence Board</h2>
+                        <div className="progress-bar">
+                            <div className="progress-fill" style={{width: `${(foundClues.length / Object.keys(CLUES).length) * 100}%`}}>
+                                {foundClues.length} / {Object.keys(CLUES).length} Clues Found
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="filters">
+                        <div>
+                            <strong>Filter by Room:</strong>
+                            {rooms.map(room => (
+                                <button 
+                                    key={room}
+                                    className={`filter-btn ${filterRoom === room ? 'active' : ''}`}
+                                    onClick={() => setFilterRoom(room)}
+                                >
+                                    {room === 'all' ? 'All Rooms' : room}
+                                </button>
+                            ))}
+                        </div>
+                        <div>
+                            <strong>Filter by Type:</strong>
+                            {types.map(type => (
+                                <button 
+                                    key={type}
+                                    className={`filter-btn ${filterType === type ? 'active' : ''}`}
+                                    onClick={() => setFilterType(type)}
+                                >
+                                    {type === 'all' ? 'All Types' : type}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+
+                    <div className="evidence-grid">
+                        {filteredClues.map(clue => (
+                            <div 
+                                key={clue.id}
+                                className={`evidence-card ${foundClues.includes(clue.id) ? '' : 'locked'}`}
+                                onClick={() => foundClues.includes(clue.id) && onViewClue(clue.id)}
+                            >
+                                <div className="evidence-tag">{clue.room}</div>
+                                <div className="evidence-tag">{clue.type}</div>
+                                <h3>{clue.title}</h3>
+                                <p>{foundClues.includes(clue.id) ? clue.shortDesc : '🔒 Scan QR code to unlock'}</p>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+        }
+
+        function CluePage({ clue, onBack }) {
+            const renderClueContent = () => {
+                if (clue.content.type === 'document') {
+                    return <div className="document clue-text">{clue.content.text}</div>;
+                }
+                if (clue.content.type === 'diary') {
+                    return <div className="diary-entry clue-text">{clue.content.text}</div>;
+                }
+                if (clue.content.type === 'messages') {
+                    return (
+                        <div className="text-messages">
+                            {clue.content.messages.map((msg, idx) => (
+                                <div key={idx} className="message">
+                                    <div className="message-sender">{msg.sender} → {msg.recipient}</div>
+                                    <div>{msg.message}</div>
+                                    <div className="message-time">{msg.time}</div>
+                                </div>
+                            ))}
+                        </div>
+                    );
+                }
+            };
+
+            return (
+                <div className="clue-page">
+                    <div className="clue-header">
+                        <h2>{clue.title}</h2>
+                        <div className="clue-meta">
+                            <span className="evidence-tag">{clue.room}</span>
+                            <span className="evidence-tag">{clue.type}</span>
+                            <span className="evidence-tag">{clue.id}</span>
+                        </div>
+                    </div>
+                    <div className="clue-content">
+                        {renderClueContent()}
+                    </div>
+                    <button className="back-btn" onClick={onBack}>← Back to Evidence Board</button>
+                </div>
+            );
+        }
+
+        function SuspectsPage({ foundClues }) {
+            const getSuspectInfo = (suspectKey) => {
+                const suspect = SUSPECTS[suspectKey];
+                const relevantClues = Object.values(CLUES).filter(clue => 
+                    foundClues.includes(clue.id) && 
+                    (clue.content.text?.toLowerCase().includes(suspect.name.toLowerCase()) ||
+                     clue.title.toLowerCase().includes(suspect.name.toLowerCase()))
+                );
+                
+                return { ...suspect, cluesFound: relevantClues.length };
+            };
+
+            return (
+                <div>
+                    <h2 style={{fontSize: '2rem', color: '#8b0000', marginBottom: '1rem'}}>Suspects</h2>
+                    <p style={{marginBottom: '2rem'}}>Six people had motive, means, or opportunity. Who killed Marcus Blackwell?</p>
+                    <div className="suspects-grid">
+                        {Object.keys(SUSPECTS).map(key => {
+                            const suspect = getSuspectInfo(key);
+                            const isPrimary = suspect.motiveStrength >= 75;
+                            
+                            return (
+                                <div key={key} className={`suspect-card ${isPrimary ? 'primary' : ''}`}>
+                                    <h3 className="suspect-name">{suspect.name}</h3>
+                                    <div className="suspect-role">{suspect.role} • Age {suspect.age}</div>
+                                    <p>{suspect.description}</p>
+                                    <div style={{marginTop: '1rem', padding: '1rem', background: '#1a1a1a', borderRadius: '5px'}}>
+                                        <strong>Motive:</strong>
+                                        <p style={{fontSize: '0.9rem', marginTop: '0.5rem'}}>{suspect.motive}</p>
+                                    </div>
+                                    <div style={{marginTop: '1rem'}}>
+                                        <strong>Evidence Against Them:</strong>
+                                        <ul style={{marginLeft: '1.5rem', marginTop: '0.5rem', fontSize: '0.9rem'}}>
+                                            {suspect.evidence.map((e, i) => <li key={i}>{e}</li>)}
+                                        </ul>
+                                    </div>
+                                    <div className="motive-strength">
+                                        <strong>Motive Strength: {suspect.motiveStrength}%</strong>
+                                        <div className="strength-bar">
+                                            <div className="strength-fill" style={{width: `${suspect.motiveStrength}%`}}></div>
+                                        </div>
+                                    </div>
+                                    <div style={{marginTop: '1rem', padding: '0.75rem', background: suspect.status.includes('GUILTY') ? '#8b0000' : '#2a2a2a', borderRadius: '5px', fontSize: '0.9rem'}}>
+                                        <strong>Status:</strong> {suspect.status}
+                                    </div>
+                                    <div style={{marginTop: '0.5rem', fontSize: '0.85rem', color: '#888'}}>
+                                        {suspect.cluesFound} related clue{suspect.cluesFound !== 1 ? 's' : ''} found
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+                </div>
+            );
+        }
+
+        function MapPage({ foundClues, onViewClue }) {
+            const rooms = {
+                'Living Room': ['LR-1', 'LR-2', 'LR-3'],
+                'Kitchen': ['K-1', 'K-2', 'K-3'],
+                'Master Bedroom': ['MB-1', 'MB-2', 'MB-3'],
+                'Guest Bedroom 1': ['GB1-1', 'GB1-2'],
+                'Guest Bedroom 2': ['GB2-1', 'GB2-2'],
+                'Dining Room': ['DR-1', 'DR-2'],
+                'Family Room': ['FR-1', 'FR-2'],
+                'Backyard': ['BY-1']
+            };
+
+            return (
+                <div>
+                    <h2 style={{fontSize: '2rem', color: '#8b0000', marginBottom: '1rem'}}>House Map</h2>
+                    <p style={{marginBottom: '2rem'}}>QR codes are placed throughout the house. Track your progress by room.</p>
+                    <div className="room-grid">
+                        {Object.entries(rooms).map(([room, clueIds]) => {
+                            const roomCluesFound = clueIds.filter(id => foundClues.includes(id)).length;
+                            const totalClues = clueIds.length;
+                            const isComplete = roomCluesFound === totalClues;
+
+                            return (
+                                <div key={room} className="room-card">
+                                    <h3>{room}</h3>
+                                    <div style={{marginBottom: '1rem', fontSize: '0.9rem'}}>
+                                        {roomCluesFound} / {totalClues} clues found
+                                        {isComplete && <span style={{color: '#4caf50', marginLeft: '0.5rem'}}>✓ Complete</span>}
+                                    </div>
+                                    <ul className="clue-list">
+                                        {clueIds.map(clueId => {
+                                            const clue = CLUES[clueId];
+                                            const isFound = foundClues.includes(clueId);
+                                            return (
+                                                <li 
+                                                    key={clueId} 
+                                                    className={isFound ? 'clue-found' : 'clue-locked'}
+                                                    style={{cursor: isFound ? 'pointer' : 'default'}}
+                                                    onClick={() => isFound && onViewClue(clueId)}
+                                                >
+                                                    {isFound ? '✓' : '🔒'} {clue.title}
+                                                </li>
+                                            );
+                                        })}
+                                    </ul>
+                                </div>
+                            );
+                        })}
+                    </div>
+                </div>
+            );
+        }
+
+        function SolutionPage({ foundClues }) {
+            const totalClues = Object.keys(CLUES).length;
+            const canViewSolution = foundClues.length >= 15; // Can view after finding 15+ clues
+
+            if (!canViewSolution) {
+                return (
+                    <div className="locked-message">
+                        <h2>🔒 Solution Locked</h2>
+                        <p>Find at least 15 clues to unlock the solution.</p>
+                        <p>Current progress: {foundClues.length} / {totalClues}</p>
+                    </div>
+                );
+            }
+
+            return (
+                <div className="solution-page">
+                    <div className="solution-warning">
+                        <h2>⚠️ SPOILER WARNING ⚠️</h2>
+                        <p>The complete solution to the Marcus Blackwell murder is revealed below.</p>
+                    </div>
+
+                    <div className="killer-reveal">
+                        <h2>THE KILLER</h2>
+                        <h1 style={{fontSize: '3rem', margin: '1rem 0'}}>Olivia Blackwell</h1>
+                        <p style={{fontSize: '1.2rem'}}>His own daughter</p>
+                    </div>
+
+                    <div className="solution-content">
+                        <h3>What Really Happened</h3>
+                        <p>On October 31st, 2019, at approximately 7:42 PM, Olivia Blackwell arrived at her father's property at 1847 Harvest Lane. She was 19 years old and 10 weeks pregnant with her boyfriend Jake Morrison's child.</p>
+
+                        <p>For weeks, her father Marcus had been having her followed by a private investigator. When he discovered her pregnancy, he gave her an ultimatum: terminate the pregnancy by November 1st, or lose everything—her trust fund ($247,000), her inheritance, her family, and her college tuition.</p>
+
+                        <p>Olivia came that night to beg her father to reconsider. She wore a dark gray hoodie (later found with blood evidence in her closet) and entered through the unlocked back door.</p>
+
+                        <p>In the living room, she pleaded with Marcus to support her decision to keep the baby. According to her confession note found in her diary, Marcus laughed at her. He told her she was "making the biggest mistake of her life" and that she'd "come crawling back when she was broke and desperate."</p>
+
+                        <p>In that moment—after weeks of surveillance, coercion, and psychological abuse—Olivia snapped. She grabbed a heavy decorative lamp and struck her father. Marcus fell backward, hitting his head on the sharp corner of the coffee table, and then collapsing onto the stone fireplace hearth. The combination of the blow and the fall killed him.</p>
+
+                        <p>Olivia panicked. She checked his pulse—he was dead. She fled through the back door at approximately 7:58 PM (captured on hallway security camera) and returned to her boyfriend Jake's apartment by 8:25 PM.</p>
+
+                        <h3>How She Almost Got Away With It</h3>
+                        <p><strong>Initial Investigation (2019):</strong> Olivia appeared to be a grieving daughter. She had an apparent alibi—her boyfriend Jake said she was with him all evening. Police found no physical evidence initially linking her to the scene (the hoodie wasn't discovered until 2024). She had no apparent motive—she stood to inherit if she complied with her father's wishes, so why kill him before the deadline?</p>
+
+                        <p>Meanwhile, there were much stronger suspects:</p>
+                        <ul style={{marginLeft: '2rem', marginTop: '1rem'}}>
+                            <li><strong>Ryan Chen</strong> - Business partner being destroyed financially by Marcus's betrayal. No alibi. Extremely strong motive. The wine glasses suggested he might have been there that evening.</li>
+                            <li><strong>Diana Blackwell</strong> - Ex-wife in contentious divorce, sending threatening letters, stood to gain financially from his death. No alibi.</li>
+                            <li><strong>Kevin Torres</strong> - Contractor owed $85,000, lost everything because Marcus refused to pay. Left voicemail saying he was "coming over tonight." No alibi initially.</li>
+                        </ul>
+
+                        <p>The investigation focused on these suspects while Olivia remained under the radar.</p>
+
+                        <h3>The Case Breaks Open (2024)</h3>
+                        <p>Five years later, Jake Morrison came forward. His guilt had been eating him alive. He confessed that Olivia had left his apartment from 7:40-8:25 PM on October 31st, 2019. She returned shaking and wouldn't explain where she'd been. A week later, she broke down and told him the truth.</p>
+
+                        <p>Jake had been protecting her, but he couldn't live with the lie anymore.</p>
+
+                        <p>With Jake's testimony, police obtained a search warrant for Olivia's residence. They found:</p>
+                        <ul style={{marginLeft: '2rem', marginTop: '1rem'}}>
+                            <li>The gray hoodie matching security footage, with microscopic blood spatter and fiber evidence linking it to Marcus and the crime scene</li>
+                            <li>Her diary with entries documenting weeks of psychological abuse and her statement "I wish he would just die and leave me alone"</li>
+                            <li>A confession note written the day after the murder: "I didn't mean to kill him. I just wanted him to STOP."</li>
+                        </ul>
+
+                        <h3>The Arrest and Confession</h3>
+                        <p>Olivia Blackwell was arrested in November 2024. During interrogation, she confessed.</p>
+
+                        <p>She explained that her father had been controlling and emotionally abusive for years. When she became pregnant, he saw it as the ultimate betrayal of his plans for her life. He used his wealth and power to surveil her, threaten her, and force her to choose between her child and her future.</p>
+
+                        <p>"He wasn't giving me a choice," she said in her statement. "It was comply or be destroyed. I went there to make him see me as his daughter, not his property. When he laughed at me... I grabbed the lamp. I didn't plan it. I didn't think. I just wanted him to stop hurting me."</p>
+
+                        <h3>The Trial and Sentencing</h3>
+                        <p>Olivia pleaded guilty to voluntary manslaughter rather than go to trial. Her defense argued heat of passion—that she acted in the moment under extreme emotional distress, not with premeditation.</p>
+
+                        <p>The prosecution argued there was evidence of premeditation: she wore a hoodie to conceal her identity, she arrived earlier than she claimed (suggesting planning), and her diary entries showed escalating rage.</p>
+
+                        <p>Ultimately, she was sentenced to 12-15 years in prison.</p>
+
+                        <p>Jake Morrison testified on her behalf, describing years of Marcus's control and manipulation. They are no longer together. The baby, born in early 2020, was placed for adoption.</p>
+
+                        <h3>The Red Herrings</h3>
+                        <p>Several suspects looked extremely guilty:</p>
+
+                        <p><strong>Ryan Chen</strong> had the strongest financial motive and the wine glasses suggested a guest. However, forensic analysis showed the second glass had been wiped clean—possibly by Marcus himself after a previous meeting. Ryan's phone records showed he wasn't in the area that evening, and his car wasn't captured on any traffic cameras near the house.</p>
+
+                        <p><strong>Kevin Torres</strong> left a threatening voicemail saying he was "coming over tonight," but surveillance footage never showed his truck arriving. His AA sponsor later confessed to lying about Kevin's alibi, but only to protect him from suspicion—Kevin was actually at home drinking that night, too intoxicated to drive.</p>
+
+                        <p><strong>Diana Blackwell's</strong> threatening letters made her look vengeful, but she had already decided to fight Marcus in court rather than negotiate. She was at her attorney's office reviewing documents until 9 PM that evening (confirmed by security footage).</p>
+
+                        <p>All three looked guilty. All three had strong motives. But none of them were in the house that night.</p>
+
+                        <h3>The Tragic Truth</h3>
+                        <p>The person who killed Marcus Blackwell was the one person he should have protected: his own daughter.</p>
+
+                        <p>Olivia Blackwell, driven to desperation by weeks of surveillance, coercion, and ultimatums, struck out in a moment of rage and fear. She didn't plan to kill him. But she did.</p>
+
+                        <p>She is currently serving her sentence at a women's correctional facility. In prison interviews, she has said: "I didn't mean to kill him. I just wanted him to stop controlling me. But I can't say I'm sorry he's gone. He destroyed me long before I destroyed him."</p>
+
+                        <h3>Discussion Questions</h3>
+                        <div style={{background: '#1a1a1a', padding: '1.5rem', marginTop: '2rem', borderRadius: '5px'}}>
+                            <p><strong>Was justice served?</strong> Olivia received 12-15 years for voluntary manslaughter. Do you think the sentence was fair given the circumstances?</p>
+                            <p style={{marginTop: '1rem'}}><strong>Was it self-defense?</strong> Olivia was not in immediate physical danger, but she was experiencing extreme psychological coercion and control. Does that change how we view her actions?</p>
+                            <p style={{marginTop: '1rem'}}><strong>Who is responsible?</strong> Marcus created the conditions that led to his death through years of abuse and control. Does that diminish Olivia's culpability?</p>
+                            <p style={{marginTop: '1rem'}}><strong>Should Jake have come forward sooner?</strong> He protected Olivia for five years. Was that loyalty or complicity?</p>
+                        </div>
+
+                        <h3>Case Closed</h3>
+                        <p>The Marcus Blackwell murder is now a closed case. But the questions it raises about family, control, abuse, and justice remain open.</p>
+
+                        <p style={{textAlign: 'center', marginTop: '2rem', fontSize: '1.2rem', color: '#8b0000'}}>
+                            <strong>CASE #2019-1031 - SOLVED</strong>
+                        </p>
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
